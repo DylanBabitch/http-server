@@ -18,8 +18,16 @@ impl Server {
     }
 
     pub fn shutdown_handle(&self) -> ShutdownHandle {
+        let mut addr = self.listener.local_addr().unwrap();
+        if addr.ip().is_unspecified() {
+            if addr.is_ipv4() {
+                addr.set_ip(std::net::Ipv4Addr::LOCALHOST.into());
+            } else {
+                addr.set_ip(std::net::Ipv6Addr::LOCALHOST.into());
+            }
+        }
         ShutdownHandle { 
-            addr: self.listener.local_addr().unwrap(), 
+            addr: addr,
             shutdown: Arc::clone(&self.shutdown),
         }
     }
