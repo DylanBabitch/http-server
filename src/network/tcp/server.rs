@@ -41,7 +41,7 @@ impl Server {
     }
     
     fn connection_handle(mut stream: TcpStream) -> io::Result<()> {
-        let mut buffer = [0; 1024];
+        let mut buffer = [0u8; 1024];
 
         loop {
             let bytes_read = stream.read(&mut buffer)?;
