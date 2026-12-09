@@ -1,9 +1,8 @@
 use std::env;
-use std::hash::Hash;
-use std::io;
 use url::Url;
 use std::net::{ToSocketAddrs, TcpStream};
 use std::collections::HashMap;
+use std::io::{self, Read};
 
 struct Request<'a> {
     path: &'a str,
@@ -124,4 +123,29 @@ fn parse_response<'a>(raw: &'a str) -> Result<HttpResponse<'a>, &'static str> {
         headers,
         body,
     })
+}
+
+pub fn get_bytes(stream: &mut TcpStream) -> io::Result<Vec<u8>> {
+    let mut read_buffer = [0u8; 4096];
+    let mut accumulation_buffer: Vec<u8> = Vec::new();
+    let mut found_header = false;
+
+    loop {
+        let read_result = stream.read(&mut read_buffer);
+        let mut read_size: usize = 0;
+
+        match read_result {
+            Ok(0) => return Ok(accumulation_buffer),
+            Ok(n )=> {
+                accumulation_buffer.extend_from_slice(&read_buffer[..n]);
+                read_size = n;
+            },
+            Err(ref e) if e.kind() == io::ErrorKind::Interrupted => continue,
+            Err(ref e) if e.kind() == io::ErrorKind::WouldBlock => continue,
+            Err(e) => return Err(e)
+        };
+
+        let start = accumulation_buffer.len().saturating_sub(read_size + 3);
+        todo!("implement reading from buffer and ifnding header");
+    }
 }

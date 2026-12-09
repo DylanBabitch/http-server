@@ -1,8 +1,8 @@
 use std::net::{TcpListener, TcpStream, ToSocketAddrs, SocketAddr};
-use std::io;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
-use std::io::{Read, Write};
+use std::io::{self, Read};
+use crate::network::http;
 
 pub struct Server{
     listener: TcpListener,
@@ -45,22 +45,6 @@ impl Server {
                 }
             });
         }
-        Ok(())
-    }
-    
-    fn connection_handle(mut stream: TcpStream) -> io::Result<()> {
-        let mut buffer = [0u8; 1024];
-
-        loop {
-            let bytes_read = stream.read(&mut buffer)?;
-
-            if bytes_read == 0 {
-                break;
-            }
-
-            stream.write_all(&buffer[..bytes_read])?;
-        }
-
         Ok(())
     }
 }
